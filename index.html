@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Rendiciones Vimantec</title>
+<meta name="claude:search" content="Asistente de rendición de gastos en forma de chat. La persona sube una foto por boleta, la página la lee en el propio teléfono, pregunta lo que falta y entrega la planilla Excel de Vimantec con las fotos. Pantalla de chat en blanco, gris y naranja, con un recibo que suma las boletas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="lib/logo.png">
+<style>
+:root{color-scheme:light dark;--fondo:light-dark(#ececee,#17181a);--papel:light-dark(#fff,#26272a);--tinta:light-dark(#2a2b2e,#f1f1f2);--tenue:light-dark(#5e6065,#b4b6bb);--linea:light-dark(#b9babe,#55575c);--mio:light-dark(#4c4e53,#5b5e64);--naranja:#e38a42;--mesa:light-dark(#e38a42,#8f4b14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
+header{background:var(--papel);display:flex;align-items:center;gap:14px;padding:10px 16px}
+header img{height:42px;background:#fff;border-radius:6px;padding:2px}
+h1{font-size:20px;line-height:1.1;margin:0}
+header p{margin:2px 0 0;color:var(--tenue);font-size:14px}
+header button{margin-left:auto}
+button,.campo{font:inherit;color:inherit;min-height:46px;border-radius:23px;border:1px solid var(--linea);background:var(--papel);padding:9px 18px}
+button{cursor:pointer}
+button:hover{border-color:var(--tinta)}
+button.principal{background:var(--naranja);border-color:var(--naranja);color:#2a2b2e;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--naranja);outline-offset:2px}
+button.principal:focus-visible{outline-color:var(--tinta)}
+#rollo{overflow-y:auto;padding:16px 14px;overscroll-behavior:contain}
+#chat{display:flex;flex-direction:column;gap:8px;max-width:680px;margin:0 auto}
+.m{max-width:82%;padding:10px 14px;border-radius:16px;background:var(--papel);white-space:pre-line;overflow-wrap:anywhere;align-self:flex-start}
+.mio{align-self:flex-end;background:var(--mio);color:#fff}
+.foto{align-self:flex-end;padding:0;border:0;border-radius:14px;overflow:hidden;min-height:0;line-height:0}
+.foto img{max-width:210px;max-height:210px}
+.leyendo{color:var(--tenue);padding:4px 14px}
+footer{background:var(--papel);padding:12px 14px}
+footer>*{max-width:680px;margin-inline:auto}
+#opciones{display:flex;flex-wrap:wrap;gap:8px;max-height:38vh;overflow-y:auto;padding:3px}
+#opciones button{text-align:left}
+#escribir{display:flex;gap:8px;margin-top:8px}
+.campo{flex:1;background:var(--fondo);width:100%}
+#carga{font-size:14px;color:var(--tenue);margin-bottom:10px}
+#carga i{display:block;height:5px;border-radius:3px;background:var(--fondo);margin-top:5px;overflow:hidden}
+#carga b{display:block;height:100%;width:0;background:var(--naranja)}
+.mesa{background:var(--mesa);overflow-y:auto;padding:28px 24px}
+.recibo{background:#fff;color:#2a2b2e;padding:22px 18px 30px;max-width:340px;margin:0 auto;font-variant-numeric:tabular-nums;--d:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:var(--d);-webkit-mask:var(--d)}
+.recibo h2{font-size:18px;margin:0}
+.recibo p{margin:2px 0 14px;font-size:14px;color:#5e6065}
+.recibo ol{list-style:none;margin:0;padding:10px 0;border-block:1px dashed #8b8d92;font-size:15px}
+.recibo li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
+.recibo small{display:block;color:#5e6065;font-size:13px}
+.recibo .total{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:26px;margin:12px 0 0;color:inherit}
+.recibo .total span:first-child{font-size:16px}
+dialog{border:0;border-radius:18px;background:var(--papel);color:var(--tinta);max-width:min(560px,calc(100vw - 24px));padding:18px}
+dialog::backdrop{background:#000a}
+dialog img{display:block;max-width:100%;max-height:70vh;margin:0 auto}
+dialog video{display:block;width:100%;max-height:72vh;border-radius:10px;background:#000;object-fit:contain}
+dialog menu{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:16px 0 0;padding:0}
+#aviso{position:fixed;overflow-wrap:anywhere;font-size:15px;inset:auto 16px 110px;margin:auto;width:fit-content;max-width:480px;background:#2a2b2e;color:#fff;padding:12px 18px;border-radius:12px}
+@media(min-width:900px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 400px}.mesa{grid-area:1/2/4/3;display:block!important}header button{display:none}}
+</style>
+</head>
+<body>
+<header><img src="lib/logo.png" alt="Vimantec"><div><h1>Rendiciones</h1><p id="resumen">Sin boletas todavía</p></div><button id="ver" type="button" hidden>Ver recibo</button></header>
+<main id="rollo"><div id="chat" aria-live="polite"></div></main>
+<footer>
+  <div id="carga">Preparando el lector de boletas, solo la primera vez…<i><b></b></i></div>
+  <div id="opciones"></div>
+  <div id="escribir"><input class="campo" id="campo" autocomplete="off" enterkeyhint="send" aria-label="Respuesta"><button class="principal" id="enviar" type="button">Enviar</button></div>
+</footer>
+<aside class="mesa" id="mesa" hidden aria-label="Resumen de la rendición"><div class="recibo" id="recibo"></div></aside>
+<dialog id="ventana"></dialog>
+<div id="aviso" role="status" hidden></div>
+<input type="file" id="camara" accept="image/*" capture="environment" hidden aria-label="Tomar foto">
+<input type="file" id="galeria" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="Elegir fotos">
+<noscript>Esta página necesita JavaScript.</noscript>
+<script src="lib/fflate.js"></script>
+<script src="js/lector.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/excel.js"></script>
+<script src="js/app.js"></script>
+<script>
+// Los navegadores anteriores a iOS 16.4 no entienden las reglas de lectura
+if (!window.Lector || !window.Motor || !window.OffscreenCanvas) document.getElementById('chat').innerHTML = '<div class="m">Este navegador es muy antiguo para leer boletas. En iPhone se necesita iOS 16.4 o posterior: Ajustes, General, Actualización de software.</div>';
+</script>
+</body>
+</html>
