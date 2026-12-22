@@ -231,16 +231,21 @@ const plantilla = fetch(VISTA ? 'lib/planilla.json' : 'lib/plantilla.xlsm').then
 plantilla.catch(console.error);
 const descargas = Promise.resolve(window.claude?.use?.('downloads')).catch(() => null);
 
-/** Menú compartir del teléfono; si no existe, descarga. */
+/** En un teléfono, su menú compartir; en un computador, o si el navegador no deja compartir ese archivo, descarga. */
 async function entregar(archivos, comprimido) {
   const enClaude = VISTA && await descargas;
   const uno = () => archivos.length === 1 ? archivos[0] : comprimido();
   if (enClaude) { const f = await uno(); await enClaude.save({ filename: f.name, data: f }); return avisar(`Se guardó ${f.name}. Envíalo por WhatsApp o correo.`); }
-  if (navigator.canShare?.({ files: archivos })) return navigator.share({ files: archivos, text: motor.mensajeEnvio() });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: archivos })) try {
+    return await navigator.share({ files: archivos, text: motor.mensajeEnvio() });
+  } catch (e) {
+    if (e?.name === 'AbortError') return; // la persona cerró el menú
+    console.warn('Compartir:', e?.name ?? e); // Chrome no comparte planillas con macros
+  }
   const f = await uno(), u = URL.createObjectURL(f);
   crear('a', { href: u, download: f.name }).click();
   setTimeout(() => URL.revokeObjectURL(u), 6e4);
-  avisar(`Se descargó ${f.name}. Envíalo por WhatsApp o correo.`);
+  ventana([crear('p', { className: 'm', textContent: `Archivo descargado:\n${f.name}\n\nBúscalo en la carpeta Descargas y adjúntalo en WhatsApp o en un correo.` })], [['Entendido', null, true]]);
 }
 const conCuidado = f => async () => {
   try { await f(); } catch (e) { if (e?.name !== 'AbortError' && !/declin|cancel/i.test(e?.code ?? '')) { console.error(e); avisar('No se pudo entregar el archivo: ' + (e?.message ?? e)); } }
